@@ -1,0 +1,35 @@
+from DAL import sql_query
+from fastapi import FastAPI,HTTPException
+from pydantic import BaseModel,Field,PositiveInt,NonNegativeInt
+
+app = FastAPI()
+
+class Product(BaseModel):
+    name:str = Field(min_length=2)
+    description:str =Field(min_length=1)
+    price:PositiveInt
+    quantity:NonNegativeInt
+    category:str=Field(min_length=1)
+
+
+@app.get("/products")
+def get_products():
+    sql_query('''
+        SELECT * FROM products;   
+              ''',False)
+
+@app.get("/products{id}")
+def get_product_by_id(id:int):
+    pass
+
+@app.post("/products")
+def add_product(product:Product):
+    sql_query("INSERT INTO products (name,description,price,quantity,category) VALUES(%s,%s,%s,%s,%s);",(product.name,product.description,product.price,product.quantity,product.category))
+
+@app.put("/products/{id}")
+def update_product(id:int):
+    pass
+
+@app.delete("/products/{id}")
+def delete_product(id:int):
+    pass
