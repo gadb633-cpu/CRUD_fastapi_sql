@@ -15,7 +15,7 @@ class Product(BaseModel):
 
 class Put(BaseModel):
     type_field: Literal["name", "price", "description", "stock"]
-    value: Union[int,str]
+    value: int|str|float
     
 @app.get("/products")
 def get_products():
