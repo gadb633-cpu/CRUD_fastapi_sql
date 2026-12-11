@@ -19,12 +19,14 @@ class Put(BaseModel):
     
 @app.get("/products")
 def get_products():
-    products= select_query("SELECT * FROM products;",commit=False)
+    products= select_query("SELECT * FROM products;")
     return products
 
 @app.get("/products{id}")
 def get_product_by_id(id:int):
-    product = select_query("SELECT * FROM products WHERE id=%s;",(id,),commit=False)
+    product = select_query("SELECT * FROM products WHERE id=%s;",(id,))
+    if not product:
+        raise HTTPException(status_code=404,detail=f"Product with id {id} not found")
     return product
 
 @app.post("/products")
@@ -35,6 +37,8 @@ def add_product(product:Product):
 @app.put("/products/{id}")
 def update_product(id:int,items:Put):
     update_p=sql_query(f"UPDATE products SET {items.type_field} = %s WHERE id=%s;",(items.value,id))
+    if update_p == 0:
+        raise HTTPException(status_code=404, detail=f"Product with id {id} not found")
     return (f"Update successfully !!!, id: {id}")
 
 @app.delete("/products/{id}")

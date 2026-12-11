@@ -10,7 +10,7 @@ def connection_to_db():
         use_pure=True)
     return connection
 
-def sql_query(query,tuple_query=None,commit=True):
+def sql_query(query,tuple_query=None):
     con = connection_to_db()
     try:
         cursor = con.cursor(dictionary=True)
@@ -18,13 +18,12 @@ def sql_query(query,tuple_query=None,commit=True):
             cursor.execute(query,tuple_query)
         else:
             cursor.execute(query)
-        if commit:
-            con.commit()
-        return cursor.lastrowid
+        con.commit()
+        return cursor.lastrowid or cursor.rowcount
     finally:
         con.close()
 
-def select_query(query,tuple_query=None,commit=True):   
+def select_query(query,tuple_query=None):   
     con = connection_to_db()
     try:
         cursor = con.cursor(dictionary=True)
@@ -32,8 +31,6 @@ def select_query(query,tuple_query=None,commit=True):
             cursor.execute(query,tuple_query)
         else:
             cursor.execute(query)
-        if commit:
-            con.commit()
         return cursor.fetchall()
     finally:
         con.close()
