@@ -1,4 +1,5 @@
 from DAL import sql_query,select_query
+from typing import Union,Literal
 from fastapi import FastAPI,HTTPException
 from pydantic import BaseModel,Field,PositiveInt,NonNegativeInt
 import json
@@ -13,8 +14,8 @@ class Product(BaseModel):
     category:str=Field(min_length=1)
 
 class Put(BaseModel):
-    type_field:str
-    value:str
+    type_field: Literal["name", "price", "description", "stock"]
+    value: Union[int,str]
     
 @app.get("/products")
 def get_products():
@@ -32,8 +33,9 @@ def add_product(product:Product):
     return (f"Added successfully !!!, id: {new_product}")
 
 @app.put("/products/{id}")
-def update_product(id:int):
-    pass
+def update_product(id:int,items:Put):
+    update_product=sql_query(f"UPDATE products SET {items.type_field} = %s WHERE id=%s;",(items.value,id))
+    return (f"Update successfully !!!, id: {update_product}")
 
 @app.delete("/products/{id}")
 def delete_product(id:int):
