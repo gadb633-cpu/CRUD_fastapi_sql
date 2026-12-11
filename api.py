@@ -23,12 +23,14 @@ def get_products():
 
 @app.get("/products{id}")
 def get_product_by_id(id:int):
-    pass
+    product = select_query("SELECT * FROM products WHERE id=%s;",(id,),commit=False)
+    return product
 
 @app.post("/products")
 def add_product(product:Product):
     new_product=sql_query("INSERT INTO products (name,description,price,quantity,category) VALUES(%s,%s,%s,%s,%s);",(product.name,product.description,product.price,product.quantity,product.category))
     return (f"Added successfully !!!, id: {new_product}")
+
 @app.put("/products/{id}")
 def update_product(id:int):
     pass
