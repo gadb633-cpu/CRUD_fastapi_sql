@@ -13,13 +13,32 @@ def connection_to_db():
 def sql_query(query,tuple_query=None,commit=True):
     con = connection_to_db()
     try:
-        cursor = con.cursor()
-        cursor.execute(query,tuple_query)
+        cursor = con.cursor(dictionary=True)
+        if tuple_query != None:
+            cursor.execute(query,tuple_query)
+        else:
+            cursor.execute(query)
         if commit:
             con.commit()
+        return cursor.lastrowid
     finally:
         con.close()
-             
+
+def select_query(query,tuple_query=None,commit=True):   
+    con = connection_to_db()
+    try:
+        cursor = con.cursor(dictionary=True)
+        if tuple_query != None:
+            cursor.execute(query,tuple_query)
+        else:
+            cursor.execute(query)
+        if commit:
+            con.commit()
+        return cursor.fetchall()
+    finally:
+        con.close()
+
+
 create_table = '''CREATE TABLE IF NOT EXISTS products(
     id int NOT NULL AUTO_INCREMENT PRIMARY KEY ,
     name VARCHAR(255) NOT NULL,
