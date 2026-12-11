@@ -35,9 +35,9 @@ def add_product(product:Product):
 @app.put("/products/{id}")
 def update_product(id:int,items:Put):
     update_p=sql_query(f"UPDATE products SET {items.type_field} = %s WHERE id=%s;",(items.value,id))
-    return (f"Update successfully !!!, id: {update_p}")
+    return (f"Update successfully !!!, id: {id}")
 
 @app.delete("/products/{id}")
 def delete_product(id:int):
     delete_p = sql_query("DELETE FROM products WHERE id=%s;",(id,))
-    return (f"delete successfully !!!, id: {delete_p}")
+    return (f"delete successfully !!!, id: {id}")
